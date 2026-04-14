@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #f5ede6;
+  background: #2e1f26;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  /* auto prevents conflict with GSAP ScrollTrigger scrub */
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 60% 40%, rgba(200, 119, 64, 0.15), transparent 60%),
+    radial-gradient(circle at top, rgba(200, 119, 64, 0.15), transparent 28%),
+    radial-gradient(circle at 80% 20%, rgba(224, 154, 90, 0.1), transparent 22%),
+    linear-gradient(180deg, #2e1f26 0%, #34222b 48%, #2e1f26 100%);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(circle at center, black 48%, transparent 95%);
+  opacity: 0.2;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(200, 119, 64, 0.32);
+  color: #fff;
+}
+
+/* Prevent GSAP pin-spacer from creating layout artifacts */
+.pin-spacer {
+  pointer-events: none;
+}
+.pin-spacer > * {
+  pointer-events: auto;
+}
