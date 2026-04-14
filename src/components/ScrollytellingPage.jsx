@@ -88,8 +88,7 @@ const sections = [
     tone: 'final',
     vision: 'To make advanced technology simple and useful for every business.',
     mission: 'To build systems that help businesses grow without unnecessary complexity.',
-    chips: ['Email: adhithyanm424@gmail.com', 'Phone: 9400465321'],
-    cta: 'Start Your Project',
+    chips: ['Email: adhithyanm424@gmail.com', 'Phone: +91 9400465321'],
   },
 ];
 
