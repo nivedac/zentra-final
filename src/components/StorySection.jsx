@@ -8,15 +8,47 @@ gsap.registerPlugin(ScrollTrigger);
 
 function getChipLink(chip) {
   if (chip.startsWith('Email: ')) {
-    const value = chip.replace('Email: ', '').trim();
-    return { href: `mailto:${value}`, label: chip };
+    const value = chip.replace('Email: ', '').trim().toLowerCase();
+    return { href: `mailto:${value}`, label: `Email: ${value}` };
   }
   if (chip.startsWith('Phone: ')) {
     const value = chip.replace('Phone: ', '').trim();
-    return { href: `tel:${value}`, label: chip };
+    return { href: `tel:${value.replace(/\s/g, '')}`, label: chip };
   }
   return null;
 }
+
+/* ─── Phase Color Palettes ──────────────────────────────────────── */
+
+const PHASE_COLORS = [
+  {
+    // Phase 1 — Teal / Cyan
+    accent: '#5BB8A9',
+    accentRgb: '91,184,169',
+    labelClass: 'text-[#5BB8A9]/90',
+    lineClass: 'bg-[rgba(91,184,169,0.22)]',
+    cardBorder: 'border-[rgba(91,184,169,0.2)]',
+    cardBg: 'bg-[#2E3D3A]/80',
+  },
+  {
+    // Phase 2 — Warm Amber (default theme)
+    accent: '#E09A5A',
+    accentRgb: '200,119,64',
+    labelClass: 'text-[#E09A5A]/90',
+    lineClass: 'bg-[rgba(200,119,64,0.22)]',
+    cardBorder: 'border-[rgba(200,119,64,0.2)]',
+    cardBg: 'bg-[#4A2E38]/80',
+  },
+  {
+    // Phase 3 — Soft Violet
+    accent: '#B07CC5',
+    accentRgb: '176,124,197',
+    labelClass: 'text-[#B07CC5]/90',
+    lineClass: 'bg-[rgba(176,124,197,0.22)]',
+    cardBorder: 'border-[rgba(176,124,197,0.2)]',
+    cardBg: 'bg-[#3A2E42]/80',
+  },
+];
 
 function getPhaseData(section) {
   if (section.phases) return section.phases;
@@ -106,31 +138,35 @@ function getPhaseData(section) {
 /* ─── Phase Renderers ───────────────────────────────────────────── */
 
 function renderServicePhases(phases) {
-  return phases.map((phase, i) => (
-    <div
-      key={phase.title}
-      className={`phase-panel col-start-1 row-start-1 w-full ${i === 0 ? '' : 'pointer-events-none'}`}
-      style={i === 0 ? undefined : { opacity: 0 }}
-    >
-      <div className="mb-4 flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-[#E09A5A]/80">
-        <span>{phase.label}</span>
-        <span className="h-px flex-1 bg-[rgba(200,119,64,0.18)]" />
+  return phases.map((phase, i) => {
+    const colors = PHASE_COLORS[i] || PHASE_COLORS[1];
+    return (
+      <div
+        key={phase.title}
+        className={`phase-panel col-start-1 row-start-1 w-full ${i === 0 ? '' : 'pointer-events-none'}`}
+        style={i === 0 ? undefined : { opacity: 0 }}
+      >
+        <div className={`mb-4 flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.3em] ${colors.labelClass}`}>
+          <span>{phase.label}</span>
+          <span className={`h-px flex-1 ${colors.lineClass}`} />
+        </div>
+        <h3 className="text-xl font-semibold leading-tight text-[#F5EDE6] sm:text-2xl">
+          {phase.title}
+        </h3>
+        <div className="mt-4 grid gap-2">
+          {phase.points.map((point) => (
+            <div
+              key={point}
+              className={`rounded-xl ${colors.cardBorder} ${colors.cardBg} px-4 py-2.5 text-[0.8rem] font-medium leading-snug text-[#F5EDE6]`}
+              style={{ boxShadow: `0 0 12px rgba(${colors.accentRgb}, 0.06)` }}
+            >
+              {point}
+            </div>
+          ))}
+        </div>
       </div>
-      <h3 className="text-xl font-semibold leading-tight text-[#F5EDE6] sm:text-2xl">
-        {phase.title}
-      </h3>
-      <div className="mt-4 grid gap-2">
-        {phase.points.map((point) => (
-          <div
-            key={point}
-            className="rounded-xl border border-[rgba(200,119,64,0.16)] bg-[#4A2E38]/80 px-4 py-2.5 text-[0.8rem] font-medium leading-snug text-[#F5EDE6]"
-          >
-            {point}
-          </div>
-        ))}
-      </div>
-    </div>
-  ));
+    );
+  });
 }
 
 function renderPricingPhases(phases) {
@@ -145,32 +181,52 @@ function renderPricingPhases(phases) {
         <span className="h-px flex-1 bg-[rgba(200,119,64,0.18)]" />
       </div>
       <div className={`grid gap-3 ${phase.plans.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
-        {phase.plans.map((plan) => (
-          <article
-            key={`${phase.label}-${plan.name}`}
-            className={`rounded-xl border p-4 ${
-              plan.featured
-                ? 'border-[rgba(200,119,64,0.3)] bg-[#C87740]/10'
-                : 'border-[rgba(200,119,64,0.16)] bg-[#4A2E38]/80'
-            }`}
-          >
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.25em] text-[#E09A5A]/85">
-              {plan.name}
-            </p>
-            <p className="mt-1.5 text-xl font-semibold text-[#F5EDE6]">{plan.price}</p>
-            <p className="mt-1.5 text-[0.78rem] leading-relaxed text-[#D6C2B8]">{plan.description}</p>
-            <div className="mt-3 grid gap-1">
-              {plan.features.map((feature) => (
-                <div
-                  key={feature}
-                  className="rounded-lg border border-[rgba(200,119,64,0.1)] bg-black/8 px-2.5 py-1.5 text-[0.75rem] text-[#F5EDE6]/90"
-                >
-                  {feature}
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
+        {phase.plans.map((plan, planIdx) => {
+          // First card: transparent/matches page bg. Subsequent cards: progressively warmer highlights.
+          const isFirst = planIdx === 0;
+          const isLast = planIdx === phase.plans.length - 1;
+          let cardStyle;
+          if (isFirst) {
+            cardStyle = 'border-[rgba(200,119,64,0.12)] bg-[#2E1F26]/60';
+          } else if (isLast) {
+            cardStyle = 'border-[rgba(200,119,64,0.35)] bg-[#C87740]/14';
+          } else {
+            cardStyle = 'border-[rgba(200,119,64,0.24)] bg-[#4A2E38]/90';
+          }
+          return (
+            <article
+              key={`${phase.label}-${plan.name}`}
+              className={`rounded-xl border p-4 transition-colors ${cardStyle}`}
+              style={{
+                boxShadow: isLast
+                  ? '0 0 20px rgba(200,119,64,0.12), 0 4px 24px rgba(46,31,38,0.3)'
+                  : '0 4px 16px rgba(46,31,38,0.2)',
+              }}
+            >
+              <p className={`text-[0.65rem] font-semibold uppercase tracking-[0.25em] ${
+                isLast ? 'text-[#E09A5A]' : 'text-[#E09A5A]/75'
+              }`}>
+                {plan.name}
+              </p>
+              <p className="mt-1.5 text-xl font-semibold text-[#F5EDE6]">{plan.price}</p>
+              <p className="mt-1.5 text-[0.78rem] leading-relaxed text-[#D6C2B8]">{plan.description}</p>
+              <div className="mt-3 grid gap-1">
+                {plan.features.map((feature) => (
+                  <div
+                    key={feature}
+                    className={`rounded-lg border px-2.5 py-1.5 text-[0.75rem] text-[#F5EDE6]/90 ${
+                      isLast
+                        ? 'border-[rgba(200,119,64,0.16)] bg-[#C87740]/8'
+                        : 'border-[rgba(200,119,64,0.1)] bg-black/8'
+                    }`}
+                  >
+                    {feature}
+                  </div>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   ));
@@ -222,11 +278,7 @@ function renderFinalContent(section) {
         })}
       </div>
 
-      {section.cta && (
-        <button className="rounded-full border border-[rgba(200,119,64,0.2)] bg-[#C87740] px-7 py-3 text-sm font-semibold text-[#2E1F26] transition-all hover:bg-[#E09A5A] hover:shadow-[0_0_24px_rgba(200,119,64,0.3)]">
-          {section.cta}
-        </button>
-      )}
+
     </div>
   );
 }
